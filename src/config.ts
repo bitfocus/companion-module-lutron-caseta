@@ -38,6 +38,6 @@ export function GetConfigFields(discoveredBridges: Record<string, string>): Some
 			default: '',
 			regex: Regex.IP,
 			allowCustom: true,
-		} as SomeCompanionConfigField, // type assertion because description isn't in the base type definition
+		},
 	]
 }
