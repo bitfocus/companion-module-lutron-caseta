@@ -69,6 +69,11 @@ jobs:
           yarn install
         env:
           CI: true
+      - name: Check types, including tests
+        run: |
+          yarn typecheck
+        env:
+          CI: true
       - name: Run tests
         run: |
           yarn test:coverage

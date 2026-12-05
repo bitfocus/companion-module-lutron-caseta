@@ -12,7 +12,8 @@
 		"dev": "tsc -p tsconfig.build.json --watch",
 		"lint:raw": "eslint",
 		"lint": "run lint:raw .",
-		"test": "vitest run",
+		"typecheck": "tsc -p tsconfig.json --noEmit",
+		"test": "run typecheck && vitest run",
 		"test:watch": "vitest",
 		"test:coverage": "vitest run --coverage"
 	},
