@@ -147,6 +147,20 @@ describe('pairWithBridge', () => {
 		expect(client.requestPair).not.toHaveBeenCalled()
 	})
 
+	it('does not treat a message without physical access as a button press', async () => {
+		const { done, client } = await startPairing()
+
+		client.emit('message', { Header: { StatusCode: '200 OK' }, Body: { Status: { Permissions: ['Public'] } } })
+		await vi.advanceTimersByTimeAsync(0)
+
+		expect(client.requestPair).not.toHaveBeenCalled()
+
+		await vi.advanceTimersByTimeAsync(30_000)
+		await done
+
+		expectPairingFailed('Pairing timed out')
+	})
+
 	it('times out when the bridge does not answer the certificate request within 5 seconds', async () => {
 		const { done, client } = await startPairing()
 		client.emit('message', BUTTON_PRESSED)

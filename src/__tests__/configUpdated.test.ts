@@ -23,6 +23,8 @@ describe('configUpdated', () => {
 		// only the decisions made by configUpdated are tested here
 		calls = []
 		vi.spyOn(instance, 'pairWithBridge').mockImplementation(async () => {
+			// record on completion, so that not waiting for pairing changes the order
+			await new Promise((resolve) => setImmediate(resolve))
 			calls.push('pair')
 		})
 		vi.mocked(instance.saveConfig).mockImplementation(() => {
