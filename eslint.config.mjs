@@ -14,4 +14,11 @@ export default [
 			'n/no-unpublished-import': 'off',
 		},
 	},
+	{
+		files: ['src/**/__tests__/**'],
+		rules: {
+			// assertions such as expect(instance.log) pass mocked methods around without calling them
+			'@typescript-eslint/unbound-method': 'off',
+		},
+	},
 ]
