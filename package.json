@@ -11,7 +11,10 @@
 		"build:main": "tsc -p tsconfig.build.json",
 		"dev": "tsc -p tsconfig.build.json --watch",
 		"lint:raw": "eslint",
-		"lint": "run lint:raw ."
+		"lint": "run lint:raw .",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"test:coverage": "vitest run --coverage"
 	},
 	"license": "MIT",
 	"repository": {
@@ -31,6 +34,7 @@
 		"@companion-module/tools": "^2.8.0",
 		"@types/node": "^22.18.13",
 		"@types/node-forge": "^1",
+		"@vitest/coverage-v8": "^5.1.2",
 		"eslint": "^9.39.0",
 		"husky": "^9.1.7",
 		"lint-staged": "^16.2.6",
@@ -38,7 +42,9 @@
 		"rimraf": "^6.1.0",
 		"typed-emitter": "^2.1.0",
 		"typescript": "~5.8.3",
-		"typescript-eslint": "^8.46.2"
+		"typescript-eslint": "^8.46.2",
+		"vite": "^8.4.1",
+		"vitest": "^5.1.2"
 	},
 	"prettier": "@companion-module/tools/.prettierrc.json",
 	"lint-staged": {
