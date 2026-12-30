@@ -31,3 +31,9 @@ A Caseta plug-in dimmer can be set to ON/OFF mode in the Lutron app so that it c
 
 - Any brightness above 0% turns the device on, and 0% turns it off.
 - The fade time is ignored.
+
+### Fade time
+
+Dimmer actions fade over a time in seconds. The module has a **Default Fade Time (seconds)** setting in the connection configuration (0 to 10 seconds, default 4). Each dimmer action has a **Use module default fade time** checkbox that is ticked by default. Untick it to enter a fade time for that action alone.
+
+Actions saved with an earlier version of this module keep the fade time they were saved with.

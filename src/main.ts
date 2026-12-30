@@ -1,5 +1,5 @@
 import { InstanceBase, runEntrypoint, InstanceStatus, SomeCompanionConfigField } from '@companion-module/base'
-import { GetConfigFields, type ModuleConfig, type ModuleSecrets } from './config.js'
+import { GetConfigFields, onlyFadeTimeChanged, type ModuleConfig, type ModuleSecrets } from './config.js'
 import { UpdateVariableDefinitions } from './variables.js'
 import { UpgradeScripts } from './upgrades.js'
 import { UpdateActions } from './actions.js'
@@ -163,6 +163,11 @@ export class ModuleInstance extends InstanceBase<ModuleConfig, ModuleSecrets> {
 		this.config = config
 		this.secrets = secrets
 		// this.log('debug', `New config: ${JSON.stringify(this.config)}`)
+		// Secrets are only replaced by pairing, which a host change starts, and that is never a fade-only change
+		if (onlyFadeTimeChanged(prevConfig, this.config)) {
+			this.log('debug', 'only the default fade time changed, not re-initializing')
+			return
+		}
 		this.log('debug', this.config.host !== prevConfig.host ? 'host changed' : 'host unchanged')
 		if (this.config.host !== prevConfig.host) {
 			// host changed, need to re-pair

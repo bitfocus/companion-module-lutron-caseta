@@ -83,8 +83,12 @@ describe('UpdateActions', () => {
 		it('keeps the fade time option', async () => {
 			const { definitions } = await buildActions([device('D1', 'PlugInDimmer')])
 
-			expect(definitions['D1_turn_on'].options.map((o) => o.id)).toEqual(['fade_time'])
-			expect(definitions['D1_set_brightness'].options.map((o) => o.id)).toEqual(['brightness_value', 'fade_time'])
+			expect(definitions['D1_turn_on'].options.map((o) => o.id)).toEqual(['use_default_fade', 'fade_time'])
+			expect(definitions['D1_set_brightness'].options.map((o) => o.id)).toEqual([
+				'brightness_value',
+				'use_default_fade',
+				'fade_time',
+			])
 		})
 
 		it('sends GoToDimmedLevel with the fade time', async () => {

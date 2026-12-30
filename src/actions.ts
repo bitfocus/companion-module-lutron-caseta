@@ -1,6 +1,7 @@
 import { CompanionActionDefinition } from '@companion-module/base'
 import type { ModuleInstance } from './main.js'
 import { DeviceDefinition, OneAreaDefinition } from 'lutron-leap'
+import { DEFAULT_FADE_TIME } from './config.js'
 
 // On/off-only devices. The bridge rejects GoToDimmedLevel for these zones
 // ("GoToDimmedLevel is only supported on Dimmed zones"), so they are sent GoToLevel instead.
@@ -54,6 +55,16 @@ export async function UpdateActions(self: ModuleInstance): Promise<void> {
 	})
 }
 
+// fade time input is in seconds but needs to be formatted for the API. So 1.75 seconds becomes "00:00:01.7500"
+function formatFadeTime(seconds: number): string {
+	// A cleared or invalid value must not reach the bridge as "NaN"
+	const clamped = Number.isFinite(seconds) ? Math.min(10, Math.max(0, seconds)) : DEFAULT_FADE_TIME
+	const totalMs = Math.round(clamped * 1000)
+	const whole = Math.floor(totalMs / 1000)
+	const frac = (totalMs % 1000) * 10 // milliseconds to ten-thousandths
+	return `00:00:${whole.toString().padStart(2, '0')}.${frac.toString().padStart(4, '0')}`
+}
+
 function createDimmerAction(
 	self: ModuleInstance,
 	areaName: string,
@@ -81,14 +92,21 @@ function createDimmerAction(
 	// Switches only turn on or off, so they have no fade time.
 	if (!isSwitch) {
 		options.push({
+			id: 'use_default_fade',
+			type: 'checkbox',
+			label: 'Use module default fade time',
+			default: true,
+		})
+		options.push({
 			id: 'fade_time',
 			type: 'number',
 			label: 'Fade Time (seconds)',
-			default: 4,
+			default: DEFAULT_FADE_TIME,
 			min: 0,
 			max: 10,
 			step: 0.25,
 			range: true,
+			isVisible: (options) => !options.use_default_fade,
 		})
 	}
 
@@ -104,9 +122,10 @@ function createDimmerAction(
 					self.log('debug', `Setting ${device.Name} to ${level === 0 ? 'off' : 'on'}`)
 					command = { CommandType: 'GoToLevel', Parameter: [{ Type: 'Level', Value: level }] }
 				} else {
-					// fade time input is in seconds but needs to be formatted for the API. So 1.75 seconds becomes "00:00:01.7500"
-					const fadeTimeValue = (event.options.fade_time as number) || 0
-					const fadeTimeFormatted = `00:00:${Math.floor(fadeTimeValue).toString().padStart(2, '0')}.${((fadeTimeValue % 1) * 10000).toFixed(0).padStart(4, '0')}`
+					const fadeTimeValue = event.options.use_default_fade
+						? (self.config.defaultFadeTime ?? DEFAULT_FADE_TIME)
+						: (event.options.fade_time as number) || 0
+					const fadeTimeFormatted = formatFadeTime(fadeTimeValue)
 					self.log('debug', `Setting ${device.Name} to ${level}% with fade time ${fadeTimeFormatted}`)
 					command = {
 						CommandType: 'GoToDimmedLevel',
